@@ -1,59 +1,157 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Clinic Appointment Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel 12 clinic dashboard for a private clinic in Nyarugenge District. The app manages patient appointments, doctor schedules, daily reports, and basic patient/doctor records using MySQL, Blade, custom CSS, and JavaScript.
 
-## About Laravel
+## Technology
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 12
+- PHP 8.2+
+- Composer
+- MySQL
+- Blade templates
+- HTML5, custom CSS3, and plain JavaScript
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+No Bootstrap, Tailwind CSS, or frontend CSS framework is used. Styles live in `public/css/app.css`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Installation
 
-## Learning Laravel
+```bash
+composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Open `http://127.0.0.1:8000`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Default admin login:
 
-## Laravel Sponsors
+- Username: `admin`
+- Password: `admin123`
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Database Setup
 
-### Premium Partners
+The configured database name is `clinic_db`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+The app uses Laravel logic in `app/Providers/AppServiceProvider.php` to run this equivalent SQL before migrations need the database:
 
-## Contributing
+```sql
+CREATE DATABASE IF NOT EXISTS `clinic_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Make sure MySQL is running and `.env` has credentials that can create databases:
 
-## Code of Conduct
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=clinic_db
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Main Structure
 
-## Security Vulnerabilities
+```text
+app/Models/User.php
+app/Models/Patient.php
+app/Models/Doctor.php
+app/Models/Appointment.php
+app/Http/Controllers/Auth/LoginController.php
+app/Http/Controllers/DashboardController.php
+app/Http/Controllers/PatientController.php
+app/Http/Controllers/DoctorController.php
+app/Http/Controllers/AppointmentController.php
+app/Http/Controllers/ReportController.php
+database/migrations/*create_users_table.php
+database/migrations/*create_patients_table.php
+database/migrations/*create_doctors_table.php
+database/migrations/*create_appointments_table.php
+database/seeders/DatabaseSeeder.php
+resources/views/layouts/app.blade.php
+resources/views/auth/login.blade.php
+resources/views/dashboard/index.blade.php
+resources/views/patients/*.blade.php
+resources/views/doctors/*.blade.php
+resources/views/appointments/*.blade.php
+resources/views/reports/appointments.blade.php
+public/css/app.css
+public/js/app.js
+routes/web.php
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Tables And Relationships
 
-## License
+`users`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `user_id` primary key
+- `username` unique
+- `password` hashed
+- timestamps
+
+`patients`
+
+- `patient_id` primary key
+- `name`
+- `phone`
+- timestamps
+
+`doctors`
+
+- `doctor_id` primary key
+- `name`
+- `specialization`
+- timestamps
+
+`appointments`
+
+- `appointment_id` primary key
+- `patient_id` foreign key to `patients.patient_id`
+- `doctor_id` foreign key to `doctors.doctor_id`
+- `appointment_date`
+- `appointment_time`
+- `status`: Pending, Completed, Cancelled
+- timestamps
+- unique key on `doctor_id`, `appointment_date`, `appointment_time`
+
+ERD summary:
+
+```text
+patients 1 ---- many appointments many ---- 1 doctors
+users authenticate administrators
+```
+
+Deleting a patient or doctor cascades to their appointments.
+
+## Seed Data
+
+`php artisan migrate --seed` creates:
+
+- Admin user: `admin` / `admin123`
+- Four sample patients
+- Three sample doctors
+- Three sample appointments
+
+## Features
+
+- Admin login/logout with Laravel session authentication
+- Password hashing through Laravel Hash
+- Auth-protected dashboard and resource routes
+- Dashboard counters for patients, doctors, appointments, and today's appointments
+- Patient CRUD with search and pagination
+- Doctor CRUD with search and pagination
+- Appointment CRUD with duplicate doctor schedule prevention
+- Appointment reports for daily, weekly, monthly, yearly, and custom start/end date ranges
+- Printable report output using the report page's `Print Report` button
+- Responsive sidebar dashboard using CSS Grid and Flexbox
+
+## How To Print Reports
+
+1. Log in as admin.
+2. Open `Reports` from the sidebar.
+3. Click one report link: `See Daily Report`, `See Weekly Report`, `See Monthly Report`, `See Yearly Report`, or `See Date Range Report`.
+4. Enter the matching date, month, year, or starting/ending date.
+5. Click `Show Report`.
+6. Click `Print Report`.
+
+The print view hides the sidebar, navbar, filter controls, and buttons, leaving only the report title, date period, summary totals, and appointment table.
